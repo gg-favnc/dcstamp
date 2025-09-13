@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Timestamp Generator</title>
+    <style>
+        :root {
+            --background-primary: #36393f;
+            --background-secondary: #2f3136;
+            --background-tertiary: #202225;
+            --text-normal: #dcddde;
+            --text-muted: #72767d;
+            --brand: #5865f2;
+            --green: #57f287;
+            --red: #ed4245;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background-primary);
+            color: var(--text-normal);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--background-tertiary);
+        }
+        
+        h1 {
+            color: white;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: var(--text-muted);
+            font-size: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .generator-container {
+            background-color: var(--background-secondary);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-normal);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--background-tertiary);
+            background-color: var(--background-tertiary);
+            color: var(--text-normal);
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--brand);
+        }
+        
+        .datetime-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .output-container {
+            background-color: var(--background-tertiary);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .output-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .output-label span {
+            font-weight: 600;
+        }
+        
+        #copy-btn {
+            background-color: var(--brand);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        
+        #copy-btn:hover {
+            background-color: #4752c4;
+        }
+        
+        #timestamp-code {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            word-break: break-all;
+            margin-bottom: 15px;
+        }
+        
+        #preview {
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            font-style: italic;
+        }
+        
+        .examples {
+            background-color: var(--background-secondary);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .examples h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .example-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: var(--background-tertiary);
+            border-radius: 4px;
+        }
+        
+        .example-code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: var(--green);
+            margin-bottom: 5px;
+        }
+        
+        .example-preview {
+            font-style: italic;
+            color: var(--text-muted);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: auto;
+            padding: 20px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .datetime-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .generator-container, .examples {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Discord Timestamp Generator</h1>
+            <p class="description">Create dynamic timestamps for your Discord messages. Select a date, time, and format, then copy the generated code to use in Discord.</p>
+        </header>
+        
+        <div class="generator-container">
+            <div class="input-group">
+                <label for="date">Date</label>
+                <input type="date" id="date">
+            </div>
+            
+            <div class="input-group">
+                <label for="time">Time</label>
+                <input type="time" id="time">
+            </div>
+            
+            <div class="input-group">
+                <label for="format">Format Style</label>
+                <select id="format">
+                    <option value="t">Short Time (e.g., 9:41 PM)</option>
+                    <option value="T">Long Time (e.g., 9:41:30 PM)</option>
+                    <option value="d">Short Date (e.g., 30/06/2023)</option>
+                    <option value="D">Long Date (e.g., 30 June 2023)</option>
+                    <option value="f">Short Date/Time (e.g., 30 June 2023 9:41 PM)</option>
+                    <option value="F">Long Date/Time (e.g., Friday, 30 June 2023 9:41 PM)</option>
+                    <option value="R" selected>Relative Time (e.g., 2 months ago)</option>
+                </select>
+            </div>
+            
+            <button id="current-time-btn">Use Current Time</button>
+        </div>
+        
+        <div class="output-container">
+            <div class="output-label">
+                <span>Generated Timestamp</span>
+                <button id="copy-btn">Copy Code</button>
+            </div>
+            <div id="timestamp-code">Select a date and time to generate code</div>
+            
+            <div class="output-label">
+                <span>Preview</span>
+            </div>
+            <div id="preview">The preview will appear here</div>
+        </div>
+        
+        <div class="examples">
+            <h2>How to Use</h2>
+            <p>Copy the generated code and paste it directly into your Discord message. The timestamp will display differently for users based on their timezone and locale settings.</p>
+            
+            <h2>Format Examples</h2>
+            <div class="example-item">
+                <div class="example-code">&lt;t:1625000000:R&gt;</div>
+                <div class="example-preview">in 2 hours</div>
+            </div>
+            <div class="example-item">
+                <div class="example-code">&lt;t:1625000000:F&gt;</div>
+                <div class="example-preview">Friday, June 30, 2023 9:41 PM</div>
+            </div>
+            <div class="example-item">
+                <div class="example-code">&lt;t:1625000000:d&gt;</div>
+                <div class="example-preview">30/06/2023</div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Discord Timestamp Generator &copy; 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateInput = document.getElementById('date');
+            const timeInput = document.getElementById('time');
+            const formatInput = document.getElementById('format');
+            const timestampCode = document.getElementById('timestamp-code');
+            const preview = document.getElementById('preview');
+            const copyBtn = document.getElementById('copy-btn');
+            const currentTimeBtn = document.getElementById('current-time-btn');
+            
+            // Set initial values to current date and time
+            const now = new Date();
+            dateInput.value = formatDate(now);
+            timeInput.value = formatTime(now);
+            
+            // Update the output initially
+            updateOutput();
+            
+            // Add event listeners
+            dateInput.addEventListener('change', updateOutput);
+            timeInput.addEventListener('change', updateOutput);
+            formatInput.addEventListener('change', updateOutput);
+            
+            copyBtn.addEventListener('click', copyToClipboard);
+            currentTimeBtn.addEventListener('click', setToCurrentTime);
+            
+            function updateOutput() {
+                const dateString = dateInput.value;
+                const timeString = timeInput.value;
+                
+                if (!dateString || !timeString) {
+                    timestampCode.textContent = 'Please select both date and time';
+                    preview.textContent = 'Preview unavailable';
+                    return;
+                }
+                
+                // Create Date object from inputs
+                const selectedDate = new Date(`${dateString}T${timeString}`);
+                const timestamp = Math.floor(selectedDate.getTime() / 1000);
+                const format = formatInput.value;
+                
+                // Generate the Discord timestamp code
+                const code = `<t:${timestamp}:${format}>`;
+                timestampCode.textContent = code;
+                
+                // Generate preview based on format
+                preview.textContent = generatePreview(selectedDate, format);
+            }
+            
+            function generatePreview(date, format) {
+                switch (format) {
+                    case 't': // Short time
+                        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                    case 'T': // Long time
+                        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+                    case 'd': // Short date
+                        return date.toLocaleDateString();
+                    case 'D': // Long date
+                        return date.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' });
+                    case 'f': // Short date/time
+                        return `${date.toLocaleDateString([], { year: 'numeric', month: 'long', day: 'numeric' })} ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+                    case 'F': // Long date/time
+                        return date.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + ' ' + date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                    case 'R': // Relative time
+                        return getRelativeTimeString(date);
+                    default:
+                        return 'Invalid format';
+                }
+            }
+            
+            function getRelativeTimeString(date) {
+                const now = new Date();
+                const diffInSeconds = Math.floor((date - now) / 1000);
+                const absDiff = Math.abs(diffInSeconds);
+                
+                if (absDiff < 60) {
+                    return diffInSeconds >= 0 ? 'in a few seconds' : 'a few seconds ago';
+                } else if (absDiff < 3600) {
+                    const minutes = Math.round(absDiff / 60);
+                    return diffInSeconds >= 0 ? `in ${minutes} minute${minutes > 1 ? 's' : ''}` : `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
+                } else if (absDiff < 86400) {
+                    const hours = Math.round(absDiff / 3600);
+                    return diffInSeconds >= 0 ? `in ${hours} hour${hours > 1 ? 's' : ''}` : `${hours} hour${hours > 1 ? 's' : ''} ago`;
+                } else if (absDiff < 2592000) {
+                    const days = Math.round(absDiff / 86400);
+                    return diffInSeconds >= 0 ? `in ${days} day${days > 1 ? 's' : ''}` : `${days} day${days > 1 ? 's' : ''} ago`;
+                } else if (absDiff < 31536000) {
+                    const months = Math.round(absDiff / 2592000);
+                    return diffInSeconds >= 0 ? `in ${months} month${months > 1 ? 's' : ''}` : `${months} month${months > 1 ? 's' : ''} ago`;
+                } else {
+                    const years = Math.round(absDiff / 31536000);
+                    return diffInSeconds >= 0 ? `in ${years} year${years > 1 ? 's' : ''}` : `${years} year${years > 1 ? 's' : ''} ago`;
+                }
+            }
+            
+            function copyToClipboard() {
+                const text = timestampCode.textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copyBtn.textContent = 'Copy Code';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            }
+            
+            function setToCurrentTime() {
+                const now = new Date();
+                dateInput.value = formatDate(now);
+                timeInput.value = formatTime(now);
+                updateOutput();
+            }
+            
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            function formatTime(date) {
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                return `${hours}:${minutes}`;
+            }
+        });
+    </script>
+</body>
+</html>
